@@ -7,6 +7,7 @@ Mỗi lượt gửi yêu cầu cho agent (phần A, B, C) ghi một dòng; cột
 | 1 | A | f3039df | Hỏi trước khi sửa | src/filters.js | tests 14, pass 7, fail 7 | Giữ | Lọc đúng trạng thái `'done'`, `'active'`, chuẩn hóa status (`' Done '`), trả mảng mới không đổi dữ liệu gốc; git status chỉ đổi `src/filters.js`, `npm.cmd test` pass 7/14 (3 test phần A đạt), `node -e` trả `[ { id: '1', done: true } ] true true`. |
 | 2 | B | e19c2e9 | Hỏi trước khi sửa | src/report.js | tests 14, pass 9, fail 5 | Giữ | Kiểm tra `now` hợp lệ, tính ngày theo giờ máy (`getFullYear`, `getMonth()+1`, `getDate` + `padStart`), bỏ qua việc đã xong/hạn trống/hạn hôm nay, gán `'Chưa giao'` khi thiếu người phụ trách, không đổi dữ liệu gốc; `node -e` ra `{ Nam: 2, 'Chưa giao': 1 }`, `{ Nam: 2, Linh: 1, 'Chưa giao': 1 }` và `Thời điểm không hợp lệ`. |
 | 3 | C | 66ffa38 | Hỏi trước khi sửa | src/tasks.js | tests 14, pass 12, fail 2 | Giữ | Kiểm tra tiêu đề rỗng/`> 60` ký tự, ném đúng lỗi khi không tìm thấy `id`, trả mảng mới với `title` đã `trim()` và giữ nguyên `tasks` gốc; `node -e` in đúng `Tiêu đề phải là chuỗi khác rỗng`, `Không có việc T9` và `Moi Họp nhóm`; `npm.cmd test` đạt 12/14 (3 test phần C đạt). |
+| - | D | ed6b716 | Không dùng agent | src/tabs.js | tests 14, pass 14, fail 0 | Giữ | Tự cài đặt `renderTabs` đếm đúng `total`, `active`, `done`, chuẩn hóa `current`, bọc `[...]` quanh thẻ đang chọn và nối bằng `' · '`, không đổi `tasks`; `npm.cmd test` đạt 14/14. |
 
 ## Yêu cầu đã gửi
 
@@ -38,9 +39,9 @@ Không sửa, thêm hay xóa bất kỳ tệp nào khác.
 
 Chỉ sửa tệp src/tasks.js để cài đặt hàm renameTask(list, id, newTitle) theo chuẩn CommonJS (giữ nguyên dữ liệu mẫu và mọi hàm khác đã có trong tệp). Yêu cầu nghiệp vụ:
 1. Kiểm tra newTitle:
-   - Nếu typeof newTitle !== 'string' hoặc newTitle.trim().length === 0, ném new Error('Tiêu đề phải là chuỗi khác rỗng').
-   - Nếu newTitle.trim().length > 60, ném new Error('Tiêu đề tối đa 60 ký tự').
+  - Nếu typeof newTitle !== 'string' hoặc newTitle.trim().length === 0, ném new Error('Tiêu đề phải là chuỗi khác rỗng').
+  - Nếu newTitle.trim().length > 60, ném new Error('Tiêu đề tối đa 60 ký tự').
 2. Tìm việc có t.id === id trong list:
-   - Nếu không tìm thấy, ném new Error(`Không có việc ${id}`).
+  - Nếu không tìm thấy, ném new Error(`Không có việc ${id}`).
 3. Nếu hợp lệ, trả về một mảng mới trong đó phần tử có t.id === id được thay bằng object mới có title: newTitle.trim() và giữ nguyên tất cả các trường còn lại; các phần tử khác trong mảng giữ nguyên thứ tự và nội dung. Không được làm biến đổi mảng list gốc hay bất kỳ object việc nào bên trong.
 Không sửa, thêm hay xóa bất kỳ tệp nào khác.
